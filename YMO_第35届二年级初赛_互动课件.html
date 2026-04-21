@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第35届YMO二年级初赛 · 互动课件</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+
+  :root {
+    --sky: #e8f4fd;
+    --blue: #2563eb;
+    --blue-light: #60a5fa;
+    --green: #16a34a;
+    --green-light: #86efac;
+    --red: #dc2626;
+    --red-light: #fca5a5;
+    --orange: #ea580c;
+    --yellow: #fbbf24;
+    --yellow-bg: #fef9c3;
+    --purple: #7c3aed;
+    --purple-light: #c4b5fd;
+    --card: #ffffff;
+    --bg: #f0f7ff;
+    --text: #1e293b;
+    --text-light: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 24px rgba(37,99,235,0.10);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0ea5e9 100%);
+    padding: 24px 20px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.06'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: clamp(20px, 5vw, 32px);
+    color: #fff;
+    position: relative;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    letter-spacing: 2px;
+  }
+  header p {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  /* PROGRESS */
+  .progress-bar-outer {
+    background: rgba(255,255,255,0.2);
+    border-radius: 99px;
+    height: 10px;
+    margin: 14px auto 0;
+    max-width: 400px;
+    position: relative;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    background: linear-gradient(90deg, #fbbf24, #f59e0b);
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .progress-text {
+    color: rgba(255,255,255,0.9);
+    font-size: 12px;
+    margin-top: 6px;
+    position: relative;
+  }
+
+  /* SCORE PANEL */
+  .score-panel {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #fff;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .score-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 2px solid var(--border);
+  }
+  .score-badge .icon { font-size: 16px; }
+  .score-badge.correct { color: var(--green); border-color: var(--green-light); background: #f0fdf4; }
+  .score-badge.wrong { color: var(--red); border-color: var(--red-light); background: #fff5f5; }
+
+  /* MAIN */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 14px 60px;
+  }
+
+  /* QUESTION CARD */
+  .q-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 26px 24px;
+    margin-bottom: 20px;
+    border: 2px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .q-card.active { border-color: var(--blue-light); box-shadow: 0 8px 32px rgba(37,99,235,0.15); }
+  .q-card.correct-card { border-color: #86efac; box-shadow: 0 8px 32px rgba(22,163,74,0.12); }
+  .q-card.wrong-card { border-color: #fca5a5; }
+  .q-card.locked {
+    opacity: 0.55;
+    filter: blur(1px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .q-number-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    font-weight: 900;
+    font-size: 15px;
+    margin-right: 10px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+  }
+  .q-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .q-tag {
+    background: var(--yellow-bg);
+    color: var(--orange);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid #fed7aa;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .q-text {
+    font-size: clamp(15px, 3.5vw, 17px);
+    line-height: 1.75;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 16px;
+  }
+
+  /* INPUT AREA */
+  .answer-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .answer-input {
+    flex: 1;
+    min-width: 120px;
+    padding: 11px 16px;
+    border: 2.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-weight: 700;
+  }
+  .answer-input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.12); background: #fff; }
+  .answer-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .submit-btn {
+    padding: 11px 22px;
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.2s;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.3);
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(37,99,235,0.35); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* FEEDBACK BADGE */
+  .feedback {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+    animation: popIn 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb { background: #f0fdf4; color: #15803d; border: 2px solid #86efac; }
+  .feedback.wrong-fb { background: #fff5f5; color: #b91c1c; border: 2px solid #fca5a5; }
+
+  /* EXPLANATION */
+  .explanation {
+    display: none;
+    margin-top: 18px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    animation: slideDown 0.4s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .explanation.show { display: block; }
+  .exp-header {
+    background: linear-gradient(90deg, #fef9c3, #fef3c7);
+    padding: 10px 16px;
+    font-weight: 700;
+    color: #92400e;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid #fde68a;
+  }
+  .exp-body {
+    background: #fffbeb;
+    padding: 16px;
+    border: 2px solid #fde68a;
+    border-top: none;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--text);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+  .exp-body .step {
+    margin-bottom: 10px;
+    padding-left: 16px;
+    border-left: 3px solid #fbbf24;
+  }
+  .exp-body .step strong { color: var(--orange); }
+  .exp-body .answer-highlight {
+    display: inline-block;
+    background: var(--green);
+    color: #fff;
+    padding: 3px 14px;
+    border-radius: 99px;
+    font-weight: 700;
+    font-size: 15px;
+    margin-top: 8px;
+  }
+
+  /* GEOMETRY FIGURES */
+  .geo-figure {
+    display: flex;
+    justify-content: center;
+    margin: 16px 0;
+    padding: 12px;
+    background: #f8faff;
+    border-radius: var(--radius-sm);
+    border: 1.5px dashed var(--border);
+  }
+  .geo-figure svg { max-width: 100%; height: auto; }
+
+  /* LOCKED OVERLAY */
+  .locked-msg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(240,247,255,0.7);
+    backdrop-filter: blur(3px);
+    border-radius: var(--radius);
+    font-size: 15px;
+    color: var(--text-light);
+    font-weight: 700;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* CELEBRATION */
+  .celebration {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #fef9c3, #fef3c7, #fff);
+    border-radius: var(--radius);
+    border: 3px solid #fbbf24;
+    box-shadow: 0 8px 32px rgba(251,191,36,0.2);
+  }
+  .celebration.show { display: block; animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1); }
+  .celebration h2 { font-size: 28px; color: var(--orange); font-family: 'ZCOOL XiaoWei', serif; }
+  .celebration p { color: var(--text-light); margin-top: 8px; font-size: 16px; }
+
+  /* NOTE */
+  .note-box {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #1e40af;
+    margin-bottom: 6px;
+  }
+
+  /* Math display */
+  .math { font-family: 'Noto Sans SC', monospace; font-weight: 700; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.9em;
+    line-height: 1.2;
+  }
+  .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px; }
+  .frac .den { padding: 0 4px; }
+
+  /* Confetti animation */
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+  .confetti-piece {
+    position: fixed;
+    top: 0;
+    width: 10px; height: 10px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: fall linear forwards;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .q-card { padding: 18px 14px; }
+    .answer-input { font-size: 15px; }
+    .submit-btn { padding: 10px 16px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏆 第35届YMO · 二年级初赛</h1>
+  <p>互动练习课件 · 共20题</p>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="progressBar"></div>
+  </div>
+  <div class="progress-text" id="progressText">已完成 0 / 20 题</div>
+</header>
+
+<div class="score-panel">
+  <div class="score-badge correct"><span class="icon">✅</span><span id="correctCount">答对 0 题</span></div>
+  <div class="score-badge wrong"><span class="icon">❌</span><span id="wrongCount">答错 0 题</span></div>
+</div>
+
+<main id="main">
+<!-- Questions injected by JS -->
+</main>
+
+<div id="celebration" class="celebration">
+  <div style="font-size:60px">🎉</div>
+  <h2>太棒了！全部完成！</h2>
+  <p id="finalScore">恭喜你完成了所有20道题！</p>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1, tag: "数列规律 · 二级等差",
+    text: "数列找规律填空：0、2、6、12、20、30、（　　）",
+    answer: "42",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>看看这些数是怎么长大的。<br>
+        0→2（多了2）；2→6（多了4）；6→12（多了6）；12→20（多了8）；20→30（多了10）
+      </div>
+      <div class="step"><strong>第二步：</strong>每次多的数，自己也在长大！先是多2，然后多4，多6，多8，多10……每次多2，就像爬楼梯！</div>
+      <div class="step"><strong>第三步：</strong>10的后面，再加2，就是12！所以30+12=<strong>42</strong>。</div>
+      <div class="answer-highlight">答案：42</div>`
+  },
+  {
+    id: 2, tag: "巧算 · 凑整",
+    text: "计算：1 + 17 + 3 + 19 + 5 + 15 =（　　）",
+    answer: "60",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>找"好朋友"——哪些数加起来刚好等于20？<br>
+        1 + 19 = 20；3 + 17 = 20；5 + 15 = 20
+      </div>
+      <div class="step"><strong>第二步：</strong>找到了三对好朋友，每对加起来都是20！<br>
+        20 + 20 + 20 = <strong>60</strong>
+      </div>
+      <div class="answer-highlight">答案：60</div>`
+  },
+  {
+    id: 3, tag: "四则运算 · 先乘后加",
+    text: "计算：2 × 5 + 4 × 25 =（　　）",
+    answer: "110",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>做计算要先算乘法，再算加法。这是数学里的小规矩！</div>
+      <div class="step"><strong>第二步：</strong>先算 2 × 5 = <strong>10</strong>（就像2只手，每只手5根手指，一共10根）</div>
+      <div class="step"><strong>第三步：</strong>再算 4 × 25 = <strong>100</strong>（4个25元，就是100元！）</div>
+      <div class="step"><strong>第四步：</strong>10 + 100 = <strong>110</strong></div>
+      <div class="answer-highlight">答案：110</div>`
+  },
+  {
+    id: 4, tag: "去括号 · 凑整",
+    text: "计算：284 − (184 − 178) − (78 − 22) =（　　）",
+    answer: "222",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>括号前是减号，打开括号要"变脸"：<br>
+        减号变加号！<br>
+        284 − (184 − 178) → 284 − 184 + 178<br>
+        −(78 − 22) → − 78 + 22
+      </div>
+      <div class="step"><strong>第二步：</strong>算式变成：284 − 184 + 178 − 78 + 22</div>
+      <div class="step"><strong>第三步：</strong>(284 − 184) = 100，(178 − 78) = 100，还剩 +22</div>
+      <div class="step"><strong>第四步：</strong>100 + 100 + 22 = <strong>222</strong></div>
+      <div class="answer-highlight">答案：222</div>`
+  },
+  {
+    id: 5, tag: "周期规律 · 分组",
+    text: "找规律填空：A、B、C、A、A、B、C、A、A、B……，第19个是（　　）",
+    answer: "C",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>找重复的"队伍"：A、B、C、A → 每4个一组循环。</div>
+      <div class="step"><strong>第二步：</strong>19 ÷ 4 = 4组……余3个</div>
+      <div class="step"><strong>第三步：</strong>第19个是第5组的第3个位置。每组：A(1)、B(2)、<strong>C(3)</strong></div>
+      <div class="answer-highlight">答案：C</div>`
+  },
+  {
+    id: 6, tag: "代换 · 逆向思维",
+    text: "如果 ★ × 4 = 24，★ ÷ 2 + ☆ = 2025，求 ☆ =（　　）",
+    answer: "2022",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>★ × 4 = 24，则 ★ = 24 ÷ 4 = <strong>6</strong></div>
+      <div class="step"><strong>第二步：</strong>代入第二式：6 ÷ 2 + ☆ = 2025</div>
+      <div class="step"><strong>第三步：</strong>6 ÷ 2 = 3，则 3 + ☆ = 2025</div>
+      <div class="step"><strong>第四步：</strong>☆ = 2025 − 3 = <strong>2022</strong></div>
+      <div class="answer-highlight">答案：2022</div>`
+  },
+  {
+    id: 7, tag: "几何计数 · 线段",
+    text: "下图中共有（　　）条线段",
+    hasFigure: "q7",
+    answer: "18",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>图中是一个大三角形，里面有3条线从顶点出发向底边延伸，它们在内部交于一点。</div>
+      <div class="step"><strong>第二步：</strong>数外面三条边。每条边被内部连接点分成2段，每条边可数出：2小段+1整段 = 3条线段。3条边 × 3 = <strong>9条</strong>。</div>
+      <div class="step"><strong>第三步：</strong>数里面3条线。每条线被中间交点分成2段，也各有3条线段。3条线 × 3 = <strong>9条</strong>。</div>
+      <div class="step"><strong>第四步：</strong>9 + 9 = <strong>18条</strong></div>
+      <div class="answer-highlight">答案：18</div>`
+  },
+  {
+    id: 8, tag: "连续自然数 · 平均数",
+    text: "7个连续自然数的和是49，这7个数中最小的数是（　　）",
+    answer: "4",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>7个连续自然数，中间那个（第4个）就是平均数。</div>
+      <div class="step"><strong>第二步：</strong>中间数 = 49 ÷ 7 = <strong>7</strong></div>
+      <div class="step"><strong>第三步：</strong>中间是7，往前数3个：7→6→5→4，最小的数是<strong>4</strong>。</div>
+      <div class="step">验证：4 + 5 + 6 + 7 + 8 + 9 + 10 = 49 ✓</div>
+      <div class="answer-highlight">答案：4</div>`
+  },
+  {
+    id: 9, tag: "数的认识 · 计数",
+    text: "最小的两位数是10，两位数一共有（　　）个",
+    answer: "90",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>两位数从10开始到99结束。</div>
+      <div class="step"><strong>方法一：</strong>99 − 10 + 1 = <strong>90</strong>（"+1"是因为10也要算进去）</div>
+      <div class="step"><strong>方法二：</strong>1到99有99个数，去掉1位数（1~9共9个），99 − 9 = <strong>90</strong></div>
+      <div class="answer-highlight">答案：90</div>`
+  },
+  {
+    id: 10, tag: "几何计数 · 正方形",
+    text: "下图中共有（　　）个正方形",
+    hasFigure: "q10",
+    answer: "90",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>图是10列×4行的方格，按大小分类数。</div>
+      <div class="step"><strong>边长1（最小格）：</strong>每行10个，共4行 → 10 × 4 = <strong>40个</strong></div>
+      <div class="step"><strong>边长2（2×2格）：</strong>每行9个，共3行 → 9 × 3 = <strong>27个</strong></div>
+      <div class="step"><strong>边长3（3×3格）：</strong>每行8个，共2行 → 8 × 2 = <strong>16个</strong></div>
+      <div class="step"><strong>边长4（4×4格）：</strong>每行7个，共1行 → 7 × 1 = <strong>7个</strong></div>
+      <div class="step"><strong>合计：</strong>40 + 27 + 16 + 7 = <strong>90个</strong></div>
+      <div class="answer-highlight">答案：90</div>`
+  },
+  {
+    id: 11, tag: "钟表问题 · 时间计算",
+    text: "钟面上，分针从数字2走到数字7，经过了（　　）分钟",
+    answer: "25",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>分针走一大格（从一个数字到旁边数字）需要5分钟。</div>
+      <div class="step"><strong>第二步：</strong>从2走到7，数格数：2→3、3→4、4→5、5→6、6→7，共<strong>5大格</strong>。</div>
+      <div class="step"><strong>第三步：</strong>5 × 5 = <strong>25分钟</strong></div>
+      <div class="answer-highlight">答案：25</div>`
+  },
+  {
+    id: 12, tag: "分数运算 · 约分",
+    text: "计算：(21 ÷ 10) × (10 ÷ 3) ÷ (7 ÷ 15) =（　　）",
+    answer: "15",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>把除号变成分数：<br>
+        (21÷10) = <span class="frac"><span class="num">21</span><span class="den">10</span></span>，
+        (10÷3) = <span class="frac"><span class="num">10</span><span class="den">3</span></span>，
+        (7÷15) = <span class="frac"><span class="num">7</span><span class="den">15</span></span>
+      </div>
+      <div class="step"><strong>第二步：</strong>除以<span class="frac"><span class="num">7</span><span class="den">15</span></span>等于乘以它的倒数<span class="frac"><span class="num">15</span><span class="den">7</span></span>，变成：<br>
+        <span class="frac"><span class="num">21</span><span class="den">10</span></span> × <span class="frac"><span class="num">10</span><span class="den">3</span></span> × <span class="frac"><span class="num">15</span><span class="den">7</span></span>
+      </div>
+      <div class="step"><strong>第三步：</strong>约分（像消消乐！）：10和10抵消；21÷7=3，3和3抵消；剩下15。</div>
+      <div class="answer-highlight">答案：15</div>`
+  },
+  {
+    id: 13, tag: "竖式谜 · 最值问题",
+    text: "在图中的空格内填入适当的数字，使得竖式成立，那么所有空格内数字的和最大是（　　）",
+    hasFigure: "q13",
+    answer: "52",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>竖式是：三位数 + 两位数 + 一位数 = □□77（四位数，后两位是77）。</div>
+      <div class="step"><strong>第二步：</strong>个位三数之和末位=7，进位最多→取9+9+9=27，写7进2。</div>
+      <div class="step"><strong>第三步：</strong>十位两数之和+进位2=17（写7进1），两数和=15，如9+6=15。</div>
+      <div class="step"><strong>第四步：</strong>百位：9+进位1=10，写0进1，千位=1。<br>
+        示例：999 + 69 + 9 = 1077<br>
+        空格数字：9+9+9+6+9+9+1+0 = <strong>52</strong>
+      </div>
+      <div class="answer-highlight">答案：52</div>`
+  },
+  {
+    id: 14, tag: "分配问题 · 枚举法",
+    text: "把9块蛋糕分给果果、丽丽、铭铭三个小朋友，每位小朋友至少要有2块蛋糕，共有（　　）种不同的分法",
+    answer: "10",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>每人先给2块，2×3=6块发掉了。还剩9−6=<strong>3块</strong>。</div>
+      <div class="step"><strong>第二步：</strong>把剩余3块分给3人（可分0块），列举：<br>
+        ① (3,0,0)：谁拿3块都行 → <strong>3种</strong><br>
+        ② (2,1,0)：换位置 → <strong>6种</strong><br>
+        ③ (1,1,1)：每人1块 → <strong>1种</strong>
+      </div>
+      <div class="step"><strong>第三步：</strong>3 + 6 + 1 = <strong>10种</strong></div>
+      <div class="answer-highlight">答案：10</div>`
+  },
+  {
+    id: 15, tag: "数字计数 · 排列组合",
+    text: "在所有四位数中，各位数字之和不少于33的共有（　　）个",
+    answer: "35",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>四位数最大9999，四个9之和=36。所以数字和可能是33、34、35、36。</div>
+      <div class="step"><strong>和=36：</strong>只有9999 → <strong>1个</strong></div>
+      <div class="step"><strong>和=35：</strong>三个9和一个8，8有4个位置 → <strong>4个</strong></div>
+      <div class="step"><strong>和=34：</strong>两个9两个8(6个) + 三个9一个7(4个) → <strong>10个</strong></div>
+      <div class="step"><strong>和=33：</strong>三个9一个6(4个) + 两个9一个8一个7(12个) + 一个9三个8(4个) → <strong>20个</strong></div>
+      <div class="step"><strong>合计：</strong>1 + 4 + 10 + 20 = <strong>35个</strong></div>
+      <div class="answer-highlight">答案：35</div>`
+  },
+  {
+    id: 16, tag: "定义新运算",
+    text: "定义 a◇b = a − b + 8，那么 (4◇3)◇2 =（　　）",
+    answer: "15",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>新规则：a◇b = a − b + 8，照着做就行！</div>
+      <div class="step"><strong>第二步：</strong>先算括号里 4◇3：4 − 3 + 8 = <strong>9</strong></div>
+      <div class="step"><strong>第三步：</strong>再算 9◇2：9 − 2 + 8 = <strong>15</strong></div>
+      <div class="answer-highlight">答案：15</div>`
+  },
+  {
+    id: 17, tag: "应用题 · 对比法",
+    text: "水果店运来5箱同样的桃子，每箱卖出6千克后，结果各箱所剩之和与原来的4箱同样重，水果店一开始运来（　　）千克桃子",
+    answer: "150",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>每箱卖出6千克，5箱共卖出 6×5 = <strong>30千克</strong>。</div>
+      <div class="step"><strong>第二步：</strong>剩下的桃子重量 = 原来4箱的重量。卖掉的30千克 = 原来1箱的重量！</div>
+      <div class="step"><strong>第三步：</strong>1箱重30千克，5箱共 30×5 = <strong>150千克</strong></div>
+      <div class="answer-highlight">答案：150</div>`
+  },
+  {
+    id: 18, tag: "归一问题 · 工程问题",
+    text: "某工厂用4台机床5小时生产零件600个。如果再增加3台同样的机床，11小时可以生产（　　）个零件",
+    answer: "2310",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>算1台机床1小时产量：<br>
+        4台5小时→600个 → 1台5小时→600÷4=150个 → 1台1小时→150÷5=<strong>30个</strong>
+      </div>
+      <div class="step"><strong>第二步：</strong>增加3台，共4+3=<strong>7台</strong></div>
+      <div class="step"><strong>第三步：</strong>7台 × 11小时 × 30个 = <strong>2310个</strong></div>
+      <div class="answer-highlight">答案：2310</div>`
+  },
+  {
+    id: 19, tag: "和差问题",
+    text: "两个数的和是100，差是50，较大数是较小数的（　　）倍",
+    answer: "3",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>和差问题口诀：<br>
+        大数 = (和 + 差) ÷ 2<br>
+        小数 = (和 − 差) ÷ 2
+      </div>
+      <div class="step"><strong>第二步：</strong>大数 = (100 + 50) ÷ 2 = 150 ÷ 2 = <strong>75</strong></div>
+      <div class="step"><strong>第三步：</strong>小数 = (100 − 50) ÷ 2 = 50 ÷ 2 = <strong>25</strong></div>
+      <div class="step"><strong>第四步：</strong>75 ÷ 25 = <strong>3倍</strong></div>
+      <div class="answer-highlight">答案：3</div>`
+  },
+  {
+    id: 20, tag: "应用题 · 基本数量关系",
+    text: "刺猬和松鼠共采了87个坚果。刺猬采了8天，每天能采3个。松鼠采了9天，松鼠每天能采（　　）个",
+    answer: "7",
+    explanation: `
+      <div class="step"><strong>第一步：</strong>刺猬采了多少？8 × 3 = <strong>24个</strong></div>
+      <div class="step"><strong>第二步：</strong>松鼠采了多少？87 − 24 = <strong>63个</strong></div>
+      <div class="step"><strong>第三步：</strong>松鼠每天采：63 ÷ 9 = <strong>7个</strong></div>
+      <div class="answer-highlight">答案：7</div>`
+  }
+];
+
+// SVG Figures
+const FIGURES = {
+  q7: `<svg viewBox="0 0 320 220" width="300" height="200" xmlns="http://www.w3.org/2000/svg">
+    <!-- Triangle: A=top(160,20), B=bottom-left(20,200), C=bottom-right(300,200) -->
+    <!-- Midpoints of sides: M_AB=(90,110), M_AC=(230,110) -->
+    <!-- Bottom midpoint: M_BC=(160,200) -->
+    <!-- Internal lines: A to M_BC, B to M_AC, C to M_AB — they meet inside -->
+    <!-- The three cevians of this triangle intersect at a common point (centroid approx) -->
+    <!-- Let's use the actual figure: triangle with a vertical median + two diagonals from bottom corners to opposite sides -->
+    <!-- From the image: top vertex, two bottom corners, vertical line from top to bottom, and two diagonal lines crossing -->
+    <!-- Points: Top=T(160,18), BL=BL(30,198), BR=BR(290,198) -->
+    <!-- Vertical: T(160,18) to BM(160,198) - midpoint of bottom -->
+    <!-- Diag1: BL(30,198) to midpoint of right side = (225,108) -->
+    <!-- Diag2: BR(290,198) to midpoint of left side = (95,108) -->
+    <!-- These two diags cross at approx (160, 148) -->
+    <style>.fig-line{stroke:#1e293b;stroke-width:2.5;stroke-linecap:round;}</style>
+    <!-- Outer triangle -->
+    <line class="fig-line" x1="160" y1="18" x2="30" y2="198"/>
+    <line class="fig-line" x1="160" y1="18" x2="290" y2="198"/>
+    <line class="fig-line" x1="30" y1="198" x2="290" y2="198"/>
+    <!-- Vertical median from top to bottom midpoint -->
+    <line class="fig-line" x1="160" y1="18" x2="160" y2="198"/>
+    <!-- Diagonal from BL to mid-right side -->
+    <line class="fig-line" x1="30" y1="198" x2="225" y2="108"/>
+    <!-- Diagonal from BR to mid-left side -->
+    <line class="fig-line" x1="290" y1="198" x2="95" y2="108"/>
+  </svg>`,
+
+  q10: `<svg viewBox="0 0 330 140" width="330" height="140" xmlns="http://www.w3.org/2000/svg">
+    <style>.grid-line{stroke:#334155;stroke-width:1.5;}</style>
+    <!-- 10 columns x 4 rows grid -->
+    <!-- Each cell = 30px wide x 30px tall, starting at x=5, y=5 -->
+    ${(() => {
+      let lines = '';
+      const x0=5, y0=5, cw=30, ch=30, cols=10, rows=4;
+      for(let c=0;c<=cols;c++) lines+=`<line class="grid-line" x1="${x0+c*cw}" y1="${y0}" x2="${x0+c*cw}" y2="${y0+rows*ch}"/>`;
+      for(let r=0;r<=rows;r++) lines+=`<line class="grid-line" x1="${x0}" y1="${y0+r*ch}" x2="${x0+cols*cw}" y2="${y0+r*ch}"/>`;
+      return lines;
+    })()}
+  </svg>`,
+
+  q13: `<svg viewBox="0 0 240 200" width="220" height="190" xmlns="http://www.w3.org/2000/svg">
+    <style>
+      .box{fill:#fff;stroke:#1e293b;stroke-width:2.5;}
+      .fixed{fill:#f0f7ff;stroke:#1e293b;stroke-width:2.5;}
+      .dig{font-family:'Noto Sans SC',sans-serif;font-size:22px;font-weight:900;fill:#1e293b;text-anchor:middle;dominant-baseline:central;}
+      .plus{font-family:'Noto Sans SC',sans-serif;font-size:26px;font-weight:900;fill:#2563eb;text-anchor:middle;dominant-baseline:central;}
+      .line{stroke:#1e293b;stroke-width:2.5;}
+    </style>
+    <!-- Row1: 3-digit number — three boxes at top right -->
+    <rect class="box" x="90" y="10" width="40" height="40"/>
+    <rect class="box" x="135" y="10" width="40" height="40"/>
+    <rect class="box" x="180" y="10" width="40" height="40"/>
+    <!-- Row2: 2-digit number -->
+    <rect class="box" x="135" y="60" width="40" height="40"/>
+    <rect class="box" x="180" y="60" width="40" height="40"/>
+    <!-- Row3: 1-digit number + plus sign -->
+    <text class="plus" x="55" y="113">+</text>
+    <rect class="box" x="180" y="110" width="40" height="40"/>
+    <!-- Horizontal line -->
+    <line class="line" x1="30" y1="162" x2="230" y2="162"/>
+    <!-- Result row: □□77 -->
+    <rect class="box" x="45" y="170" width="40" height="40"/>
+    <rect class="box" x="90" y="170" width="40" height="40"/>
+    <rect class="fixed" x="135" y="170" width="40" height="40"/>
+    <text class="dig" x="155" y="190">7</text>
+    <rect class="fixed" x="180" y="170" width="40" height="40"/>
+    <text class="dig" x="200" y="190">7</text>
+  </svg>`
+};
+
+let correctCount = 0;
+let wrongCount = 0;
+let completed = 0;
+
+function renderAll() {
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'q-card' + (idx === 0 ? ' active' : ' locked');
+    card.id = `card-${q.id}`;
+    card.innerHTML = buildCard(q, idx);
+    main.appendChild(card);
+  });
+  // Add unlock overlays
+  QUESTIONS.forEach((q, idx) => {
+    if(idx > 0) {
+      const card = document.getElementById(`card-${q.id}`);
+      const overlay = document.createElement('div');
+      overlay.className = 'locked-msg';
+      overlay.id = `overlay-${q.id}`;
+      overlay.innerHTML = `🔒 完成第${idx}题后解锁`;
+      card.appendChild(overlay);
+    }
+  });
+}
+
+function buildCard(q, idx) {
+  let figHtml = '';
+  if(q.hasFigure && FIGURES[q.hasFigure]) {
+    figHtml = `<div class="geo-figure">${FIGURES[q.hasFigure]}</div>`;
+  }
+  return `
+    <div class="q-header">
+      <span class="q-number-badge">${q.id}</span>
+      <span class="q-tag">${q.tag}</span>
+    </div>
+    <div class="q-text">${q.text}</div>
+    ${figHtml}
+    <div class="answer-row">
+      <input type="text" class="answer-input" id="input-${q.id}" placeholder="填写答案…" autocomplete="off" onkeydown="handleKey(event,${q.id})"/>
+      <button class="submit-btn" onclick="checkAnswer(${q.id})" id="btn-${q.id}">提交 ✓</button>
+    </div>
+    <div class="feedback" id="fb-${q.id}"></div>
+    <div class="explanation" id="exp-${q.id}">
+      <div class="exp-header">💡 解题过程</div>
+      <div class="exp-body">${q.explanation}</div>
+    </div>`;
+}
+
+function handleKey(e, id) {
+  if(e.key === 'Enter') checkAnswer(id);
+}
+
+function checkAnswer(id) {
+  const q = QUESTIONS.find(x => x.id === id);
+  const input = document.getElementById(`input-${id}`);
+  const fb = document.getElementById(`fb-${id}`);
+  const exp = document.getElementById(`exp-${id}`);
+  const btn = document.getElementById(`btn-${id}`);
+  const card = document.getElementById(`card-${id}`);
+
+  const raw = input.value.trim();
+  if(!raw) { 
+    fb.innerHTML = '⚠️ 请先填写答案！';
+    fb.className = 'feedback show wrong-fb';
+    return; 
+  }
+
+  const correct = raw.toLowerCase() === q.answer.toLowerCase();
+  input.disabled = true;
+  btn.disabled = true;
+
+  if(correct) {
+    correctCount++;
+    completed++;
+    fb.innerHTML = `🎉 <strong>回答正确！</strong>答案就是 <strong>${q.answer}</strong>！真棒！`;
+    fb.className = 'feedback show correct-fb';
+    card.classList.remove('active');
+    card.classList.add('correct-card');
+    launchConfetti();
+  } else {
+    wrongCount++;
+    completed++;
+    fb.innerHTML = `❌ <strong>答错了。</strong>正确答案是 <strong>${q.answer}</strong>，再看看解析吧！`;
+    fb.className = 'feedback show wrong-fb';
+    card.classList.remove('active');
+    card.classList.add('wrong-card');
+  }
+
+  // Show explanation
+  exp.classList.add('show');
+
+  // Update scores
+  document.getElementById('correctCount').textContent = `答对 ${correctCount} 题`;
+  document.getElementById('wrongCount').textContent = `答错 ${wrongCount} 题`;
+  updateProgress();
+
+  // Unlock next
+  const nextQ = QUESTIONS.find(x => x.id === id + 1);
+  if(nextQ) {
+    setTimeout(() => unlockCard(nextQ.id), 600);
+  } else if(id === 20) {
+    setTimeout(() => {
+      document.getElementById('celebration').classList.add('show');
+      document.getElementById('finalScore').textContent = 
+        `全部完成！答对 ${correctCount} 题，答错 ${wrongCount} 题。`;
+      document.getElementById('celebration').scrollIntoView({behavior:'smooth'});
+    }, 800);
+  }
+}
+
+function unlockCard(id) {
+  const card = document.getElementById(`card-${id}`);
+  const overlay = document.getElementById(`overlay-${id}`);
+  card.classList.remove('locked');
+  card.classList.add('active');
+  if(overlay) overlay.remove();
+  card.scrollIntoView({behavior:'smooth', block:'center'});
+  document.getElementById(`input-${id}`).focus();
+}
+
+function updateProgress() {
+  const pct = Math.round((completed / 20) * 100);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `已完成 ${completed} / 20 题`;
+}
+
+function launchConfetti() {
+  const colors = ['#2563eb','#fbbf24','#16a34a','#ea580c','#7c3aed','#0ea5e9'];
+  for(let i=0;i<18;i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${6+Math.random()*8}px;
+      height:${6+Math.random()*8}px;
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      animation-duration:${1.5+Math.random()*1.5}s;
+      animation-delay:${Math.random()*0.4}s;
+    `;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 3000);
+  }
+}
+
+renderAll();
+</script>
+</body>
+</html>
